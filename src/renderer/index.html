@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Token Tracker</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">TT</div>
+          <div>
+            <strong>Token Tracker</strong>
+            <span>Local usage monitor</span>
+          </div>
+        </div>
+        <nav>
+          <button class="nav-item active" data-view="overview">Overview</button>
+          <button class="nav-item" data-view="sessions">Sessions</button>
+          <button class="nav-item" data-view="sources">Sources</button>
+          <button class="nav-item" data-view="settings">Settings</button>
+        </nav>
+        <div class="sidebar-note">
+          <span class="pulse"></span>
+          <span id="sidebarRefreshText">Refreshes every 10 seconds from local Claude Code and Codex logs.</span>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Desktop token intelligence</p>
+            <h1>Usage command center</h1>
+          </div>
+          <div class="topbar-actions">
+            <div class="range-control" aria-label="Usage range">
+              <button class="range-button" data-range="today">Today</button>
+              <button class="range-button" data-range="7">7D</button>
+              <button class="range-button" data-range="14">14D</button>
+              <button class="range-button" data-range="30">30D</button>
+              <button class="range-button active" data-range="all">All</button>
+            </div>
+            <div class="refresh-status">
+              <span class="pulse"></span>
+              <div>
+                <strong id="autoRefreshLabel">Auto-refresh on</strong>
+                <span id="lastUpdated">Waiting for data</span>
+              </div>
+            </div>
+            <button id="refreshButton">Refresh</button>
+          </div>
+        </header>
+
+        <section class="view active" id="overview">
+          <section class="hero-panel">
+            <div>
+              <p class="eyebrow">All local activity</p>
+              <h2 id="heroTotal">0 tokens tracked</h2>
+              <p id="heroSubtitle">Reading Claude Code and Codex usage directly from this PC.</p>
+            </div>
+            <div class="hero-stats">
+              <div>
+                <span>Events</span>
+                <strong id="heroEvents">0</strong>
+              </div>
+              <div>
+                <span>Sessions</span>
+                <strong id="heroSessions">0</strong>
+              </div>
+              <div>
+                <span>Sources</span>
+                <strong id="heroSources">0</strong>
+              </div>
+            </div>
+          </section>
+
+          <div class="metric-grid">
+            <article class="metric-card primary">
+              <span>Total tokens</span>
+              <strong id="metricTotal">0</strong>
+              <small>Claude Code + Codex</small>
+            </article>
+            <article class="metric-card">
+              <span>Input</span>
+              <strong id="metricInput">0</strong>
+              <small>Prompt and context tokens</small>
+            </article>
+            <article class="metric-card">
+              <span>Cached input</span>
+              <strong id="metricCached">0</strong>
+              <small>Cache reads and writes</small>
+            </article>
+            <article class="metric-card">
+              <span>Output</span>
+              <strong id="metricOutput">0</strong>
+              <small>Generated response tokens</small>
+            </article>
+          </div>
+
+          <section class="tool-analytics" id="toolAnalytics"></section>
+
+          <div class="dashboard-grid">
+            <section class="panel trend-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="trendTitle">Last 14 days</h2>
+                  <p id="trendSubtitle">Daily token volume from local session records.</p>
+                </div>
+                <div class="chart-meta" id="chartMeta"></div>
+              </div>
+              <div class="chart" id="dailyChart"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Usage intelligence</h2>
+                  <p>Fast read on where usage is concentrated.</p>
+                </div>
+              </div>
+              <div id="sourceBreakdown" class="insight-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="sessions">
+          <section class="session-overview-grid">
+            <article class="session-summary-card">
+              <span>Visible sessions</span>
+              <strong id="sessionCount">0</strong>
+              <small>Filtered by current range and search</small>
+            </article>
+            <article class="session-summary-card">
+              <span>Tool calls</span>
+              <strong id="sessionToolCalls">0</strong>
+              <small>Function, custom, and assistant tool use</small>
+            </article>
+            <article class="session-summary-card">
+              <span>Agent signals</span>
+              <strong id="sessionAgentSignals">0</strong>
+              <small>Subagent, sidechain, and agent-like activity</small>
+            </article>
+            <article class="session-summary-card">
+              <span>Hooks</span>
+              <strong id="sessionHooks">0</strong>
+              <small>Claude hook executions detected</small>
+            </article>
+          </section>
+
+          <section class="sessions-workbench">
+            <div class="panel session-list-panel">
+              <div class="panel-heading compact-heading">
+                <div>
+                  <h2>Session explorer</h2>
+                  <p>Select a session to inspect tokens, tools, plugins, agents, and context.</p>
+                </div>
+                <input id="sessionSearch" type="search" placeholder="Filter sessions" />
+              </div>
+              <div id="sessionsTable" class="session-list"></div>
+            </div>
+
+            <aside class="panel session-detail-panel" id="sessionDetail">
+              <div class="empty-detail">
+                <h2>Select a session</h2>
+                <p>Details will show token shape, tools, agent signals, hooks, plugins, and runtime context.</p>
+              </div>
+            </aside>
+          </section>
+        </section>
+
+        <section class="view" id="sources">
+          <section class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Data sources</h2>
+                <p>Local folders currently scanned by the app.</p>
+              </div>
+            </div>
+            <div id="sourcesList" class="source-list"></div>
+          </section>
+        </section>
+
+        <section class="view" id="settings">
+          <section class="panel settings-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Settings</h2>
+                <p>Control where usage is scanned from and how the dashboard behaves.</p>
+              </div>
+              <button id="resetSettingsButton" class="secondary-button">Reset defaults</button>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-title">
+                <h3>Usage sources</h3>
+                <p>Point the app at custom Claude Code or Codex log folders on this machine.</p>
+              </div>
+
+              <div class="settings-grid">
+                <label class="settings-field settings-field-wide">
+                  <span>Claude Code path</span>
+                  <div id="claudePathValue" class="folder-value">Not set</div>
+                </label>
+                <button id="claudePathButton" class="secondary-button folder-button">Choose folder</button>
+                <label class="toggle-row">
+                  <input id="claudeEnabledInput" type="checkbox" />
+                  <span>Scan Claude Code</span>
+                </label>
+
+                <label class="settings-field settings-field-wide">
+                  <span>Codex path</span>
+                  <div id="codexPathValue" class="folder-value">Not set</div>
+                </label>
+                <button id="codexPathButton" class="secondary-button folder-button">Choose folder</button>
+                <label class="toggle-row">
+                  <input id="codexEnabledInput" type="checkbox" />
+                  <span>Scan Codex</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-title">
+                <h3>Dashboard behavior</h3>
+                <p>Choose startup range and automatic refresh cadence.</p>
+              </div>
+
+              <div class="settings-grid settings-grid-compact">
+                <label class="settings-field">
+                  <span>Default view</span>
+                  <select id="defaultRangeSelect">
+                    <option value="all">All time</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="14">Last 14 days</option>
+                    <option value="7">Last 7 days</option>
+                    <option value="today">Today</option>
+                  </select>
+                </label>
+
+                <label class="settings-field">
+                  <span>Auto-refresh seconds</span>
+                  <input id="refreshSecondsInput" type="number" min="5" max="300" step="1" />
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-actions">
+              <span id="settingsStatus" class="settings-status">Settings are saved locally on this PC.</span>
+              <button id="saveSettingsButton" class="primary-button">Save settings</button>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+    <div id="chartTooltip" class="chart-tooltip" aria-hidden="true"></div>
+    <script src="./renderer.js"></script>
+  </body>
+</html>
